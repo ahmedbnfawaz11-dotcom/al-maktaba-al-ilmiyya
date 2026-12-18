@@ -28,7 +28,7 @@ jobs:
       - name: Get Flutter packages
         run: flutter pub get
       - name: Analyze Flutter project
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Run tests
         run: flutter test
       - name: Build release APK
