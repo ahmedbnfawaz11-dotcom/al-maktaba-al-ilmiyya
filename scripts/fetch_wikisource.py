@@ -91,7 +91,15 @@ def main():
     parser.feed(html)
     raw = "".join(parser.parts)
     lines = [re.sub(r"\s+", " ", line).strip() for line in raw.splitlines()]
-    lines = [line for line in lines if line]
+    # Remove Wikisource navigation/transcription controls, not editorial text
+    # such as scholarly footnotes or citations that happen to say "انظر أيضا".
+    lines = [
+        line for line in lines
+        if line
+        and line not in {"◄", "►"}
+        and not line.startswith("► ويكي مصدر:")
+        and not re.fullmatch(r"\]*\s*نزل نسخة مطبوعة", line)
+    ]
     if TITLE == "كتاب التوحيد الذي هو حق الله على العبيد":
         # Wikisource page chrome is not part of the printed book.
         lines = [line for line in lines if line != "انظر أيضا" and not line.startswith("تصنيف:")]
