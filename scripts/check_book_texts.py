@@ -9,8 +9,9 @@ html = (root / "index.html").read_text(encoding="utf-8")
 
 books_match = re.search(r"const books=\[(.*?)\];", html, re.S)
 mapping_match = re.search(r'const textPath=\(\{(.*?)\}\)\[id\];', html, re.S)
-if not books_match or not mapping_match:
-    raise SystemExit("Could not find the book catalog or textPath mapping in index.html")
+sources_match = re.search(r'const sources=\{(.*?)\};const src=sources\[id\];', html, re.S)
+if not books_match or not mapping_match or not sources_match:
+    raise SystemExit("Could not find the book catalog, text mapping, or source references in index.html")
 
 book_ids = re.findall(r'\{id:"([^"]+)"', books_match.group(1))
 mapping = dict(re.findall(r'([A-Za-z0-9_]+):"texts/([^"]+\.md)"', mapping_match.group(1)))
@@ -21,6 +22,11 @@ if missing_mapping:
     raise SystemExit("Books without text mappings: " + ", ".join(missing_mapping))
 if extra_mapping:
     raise SystemExit("Mappings for unknown book IDs: " + ", ".join(extra_mapping))
+
+source_ids = re.findall(r'([A-Za-z0-9_]+):\[', sources_match.group(1))
+missing_sources = sorted(set(book_ids) - set(source_ids))
+if missing_sources:
+    raise SystemExit("Books without source references: " + ", ".join(missing_sources))
 
 errors = []
 for book_id, filename in mapping.items():
