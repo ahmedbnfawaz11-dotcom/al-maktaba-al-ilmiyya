@@ -54,6 +54,29 @@ for book_id, filename in mapping.items():
             if len(section.strip()) < 20:
                 errors.append(f"{book_id}: Shamela page {number} is empty or suspiciously short")
 
+# Verify that every catalog text is included in both offline download lists.
+offline_match = re.search(r'const offlineFiles=\[(.*?)\];', html, re.S)
+sw_path = root / "sw.js"
+sw_content = sw_path.read_text(encoding="utf-8") if sw_path.is_file() else ""
+sw_match = re.search(r'const APP_FILES = \[(.*?)\];', sw_content, re.S)
+if not offline_match:
+    errors.append("index.html: offlineFiles list is missing")
+else:
+    offline_files = set(re.findall(r'"(texts/[^\"]+\.md)"', offline_match.group(1)))
+    mapped_files = {"texts/" + filename for filename in mapping.values()}
+    for filename in sorted(mapped_files - offline_files):
+        errors.append(f"{filename}: catalog text is missing from manual offline download")
+    for filename in sorted(offline_files - mapped_files):
+        errors.append(f"{filename}: offline download contains an unmapped text file")
+if not sw_match:
+    errors.append("sw.js: APP_FILES cache list is missing")
+else:
+    sw_files = set(re.findall(r'"\./(texts/[^\"]+\.md)"', sw_match.group(1)))
+    for filename in sorted(mapped_files - sw_files):
+        errors.append(f"{filename}: catalog text is missing from service-worker precache")
+    for filename in sorted(sw_files - mapped_files):
+        errors.append(f"{filename}: service-worker precache contains an unmapped text file")
+
 guide_match = re.search(r'const guidePath=\(\{(.*?)\}\)\[id\];', html, re.S)
 guide_count = 0
 if guide_match:
@@ -71,3 +94,4 @@ if errors:
     raise SystemExit(1)
 
 print(f"Validated {len(book_ids)} catalog books, {len(mapping)} text mappings, and {guide_count} study guides.")
+print("Structural validation only: this does not establish authorship, scholarly authenticity, or comparison with a printed edition.")
