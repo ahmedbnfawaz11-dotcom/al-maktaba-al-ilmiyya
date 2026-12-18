@@ -68,7 +68,7 @@ class LibraryStore {
   }
   Future<List<Book>> all({String query = '', String category = 'الكل', bool favorites = false}) async {
     final where = <String>[], args = <Object?>[];
-    if (query.trim().isNotEmpty) { where.add('(title LIKE ? OR description LIKE ?)'); args.addAll(['%$query%','%$query%']); }
+    if (query.trim().isNotEmpty) { where.add('(title LIKE ? OR description LIKE ? OR text LIKE ?)'); args.addAll(['%$query%','%$query%','%$query%']); }
     if (category != 'الكل') { where.add('category = ?'); args.add(category); }
     if (favorites) where.add('favorite = 1');
     final rows = await db.query('books', where: where.isEmpty ? null : where.join(' AND '),
