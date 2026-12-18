@@ -1,4 +1,4 @@
-const CACHE_NAME = "ilm-library-v18";
+const CACHE_NAME = "ilm-library-v19";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -36,7 +36,12 @@ const APP_FILES = [
   "./texts/fadael-al-quran.md",
   "./texts/majmuat-al-hadith-fiqh.md",
   "./texts/radd-al-rawafid.md",
-  "./texts/al-masail-min-kalam-ibn-taymiyya.md"
+  "./texts/al-masail-min-kalam-ibn-taymiyya.md",
+  "./texts/kitab-al-tawhid-guide.md",
+  "./texts/masail-al-jahiliyyah-guide.md",
+  "./texts/adab-al-mashy-guide.md",
+  "./texts/mukhtasar-sirat-guide.md",
+  "./texts/usul-al-iman-guide.md"
 ];
 
 self.addEventListener("install", event => {
