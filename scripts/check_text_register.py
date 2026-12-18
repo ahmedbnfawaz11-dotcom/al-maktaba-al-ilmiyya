@@ -17,10 +17,13 @@ catalog_ids = re.findall(r'\{id:"([^"]+)"', books_match.group(1))
 
 # Rows in the register begin with a catalog id in the first Markdown table column.
 register_ids = re.findall(r'^\|\s*([a-z]{2}\d+)\s*\|', register, re.M)
+catalog_duplicates = sorted({item for item in catalog_ids if catalog_ids.count(item) > 1})
 duplicates = sorted({item for item in register_ids if register_ids.count(item) > 1})
 missing = sorted(set(catalog_ids) - set(register_ids))
 orphaned = sorted(set(register_ids) - set(catalog_ids))
-if duplicates or missing or orphaned:
+if catalog_duplicates or duplicates or missing or orphaned:
+    if catalog_duplicates:
+        print("Duplicate catalog IDs: " + ", ".join(catalog_duplicates))
     if duplicates:
         print("Duplicate register entries: " + ", ".join(duplicates))
     if missing:
@@ -34,5 +37,5 @@ if "fi6" not in register or "مستبعد" not in register:
 if "بوابة إغلاق مرحلة النصوص" not in register:
     raise SystemExit("Register is missing the text-phase closure gate")
 
-print(f"Validated {len(catalog_ids)} visible catalog titles against {len(register_ids)} verification-register entries.")
+print(f"Validated {len(catalog_ids)} visible catalog titles against {len(register_ids)} verification-register entries, with no duplicate IDs.")
 print("This checks register coverage only; it does not establish authorship or scholarly collation.")
