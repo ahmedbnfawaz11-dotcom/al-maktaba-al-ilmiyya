@@ -143,7 +143,17 @@ class ReaderPage extends StatefulWidget {
 }
 class _ReaderPageState extends State<ReaderPage> {
   late bool favorite;
-  @override void initState(){super.initState();favorite=widget.book.favorite;widget.tts.setLanguage('ar');}
+  String explanation = '';
+  bool showExplanation = false;
+  @override void initState(){super.initState();favorite=widget.book.favorite;widget.tts.setLanguage('ar');_loadExplanation();}
+  Future<void> _loadExplanation() async {
+    try {
+      final value = await rootBundle.loadString('assets/explanations/${widget.book.id}.md');
+      if (mounted) setState(() => explanation = value);
+    } on FlutterError {
+      // No guide is bundled for this title yet.
+    }
+  }
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:Text(widget.book.title, maxLines:1,overflow:TextOverflow.ellipsis),
       actions:[IconButton(icon:Icon(favorite?Icons.favorite:Icons.favorite_border),onPressed:()async{
