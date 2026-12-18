@@ -25,8 +25,13 @@ class LibraryStore {
   static Future<LibraryStore> open() async {
     final s=LibraryStore._(); final dir=await getDatabasesPath();
     s.db=await openDatabase(p.join(dir,'al_maktaba.db'),version:1,onCreate:(db,v) async {await db.execute('''CREATE TABLE books(id TEXT PRIMARY KEY,title TEXT NOT NULL,category TEXT NOT NULL,description TEXT NOT NULL,text TEXT NOT NULL DEFAULT '',favorite INTEGER NOT NULL DEFAULT 0)''');});
-    final count=Sqflite.firstIntValue(await s.db.rawQuery('SELECT COUNT(*) FROM books'))??0;
-    if(count==0){final raw=await rootBundle.loadString('assets/catalog.json');final items=(jsonDecode(raw) as List).cast<Map<String,dynamic>>();final batch=s.db.batch();for(final item in items){batch.insert('books',{...item,'text':'','favorite':0},conflictAlgorithm:ConflictAlgorithm.ignore);}await batch.commit(noResult:true);}
+    // Seed missing catalog entries on every launch. ignore preserves existing
+    // reader text and favorites while allowing newly added books to appear.
+    final raw=await rootBundle.loadString('assets/catalog.json');
+    final items=(jsonDecode(raw) as List).cast<Map<String,dynamic>>();
+    final batch=s.db.batch();
+    for(final item in items){batch.insert('books',{...item,'text':'','favorite':0},conflictAlgorithm:ConflictAlgorithm.ignore);}
+    await batch.commit(noResult:true);
     for(final id in ['th2','th3','th5','th6','th12','fi4']){final rows=await s.db.query('books',columns:['text'],where:'id=?',whereArgs:[id],limit:1);if(rows.isEmpty||(rows.first['text'] as String? ?? '').isNotEmpty)continue;try{final txt=await rootBundle.loadString('assets/books/$id.md');await s.db.update('books',{'text':txt},where:'id=?',whereArgs:[id]);}on FlutterError{}}
     return s;
   }
