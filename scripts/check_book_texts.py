@@ -65,7 +65,7 @@ sw_match = re.search(r'const APP_FILES = \[(.*?)\];', sw_content, re.S)
 if not offline_match:
     errors.append("index.html: offlineFiles list is missing")
 else:
-    offline_files = set(re.findall(r"['\"](texts/[^'\"]+\\.md)['\"]", offline_match.group(1)))
+    offline_files = set(re.findall(r"['\"](texts/[^'\"]+\.md)['\"]", offline_match.group(1)))
     mapped_files = expected_offline_files
     for filename in sorted(mapped_files - offline_files):
         errors.append(f"{filename}: catalog text is missing from manual offline download")
