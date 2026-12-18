@@ -94,6 +94,17 @@ jobs:
         run: python3 scripts/fetch_shamela.py 31457 "mukhtasar-zad-al-maad" "مختصر زاد المعاد" 12000
       - name: Fetch complete Mukhtasar al-Insaf and al-Sharh al-Kabir text from Shamela
         run: python3 scripts/fetch_shamela.py 1685 "mukhtasar-al-insaf" "مختصر الإنصاف والشرح الكبير" 30000
+      - name: Persist all imported book texts in repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add texts/*.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist imported book texts"
+            git push
+          fi
       - name: Validate text verification register covers every catalog title
         run: python3 scripts/check_text_register.py
       - name: Validate every catalog book has a fetched text
