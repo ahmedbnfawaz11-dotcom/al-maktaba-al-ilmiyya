@@ -30,7 +30,7 @@ main{max-width:1100px;margin:auto;padding:22px 16px 60px}.intro{background:#fff;
  <nav aria-label="القائمة الرئيسية">
   <button class="active" data-view="home">الرئيسية</button><button data-view="books">الكتب</button><button data-view="favorites">المفضلة</button><button data-view="biography">ترجمة الإمام</button>
  </nav>
- <div class="tools" style="margin:12px 0 0"><button class="chip" id="themeToggle" type="button">☾ الوضع الليلي</button><button class="chip" id="installBtn" type="button">تثبيت التطبيق</button></div>
+ <div class="tools" style="margin:12px 0 0"><button class="chip" id="themeToggle" type="button">☾ الوضع الليلي</button><button class="chip" id="installBtn" type="button">تثبيت التطبيق</button><button class="chip" id="offlineBtn" type="button">تحميل الكتب دون إنترنت</button><span id="offlineStatus" role="status" style="font-size:12px;color:#e3eee8"></span></div>
 </header>
 <div id="welcomeMask" class="welcome-mask hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle"><div class="welcome-card"><div style="font-size:28px;color:#b18a42">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</div><h2 id="welcomeTitle">المكتبة العلمية</h2><p>الحمد لله رب العالمين، والصلاة والسلام على نبينا محمد وعلى آله وصحبه أجمعين.</p><p>نسأل الله أن يجعل هذا العمل خالصًا لوجهه الكريم، نافعًا لطلاب العلم، وأن يغفر لمن أسهم في جمعه ومراجعته ونشره.</p><button id="welcomeClose" type="button">الدخول إلى المكتبة</button></div></div>
 <main>
@@ -106,6 +106,25 @@ const themeToggle=$('#themeToggle');if(localStorage.getItem('ilm_theme')==='nigh
 const welcomeMask=$('#welcomeMask');if(!localStorage.getItem('ilm_welcome_seen'))welcomeMask.classList.remove('hidden');$('#welcomeClose').onclick=()=>{localStorage.setItem('ilm_welcome_seen','yes');welcomeMask.classList.add('hidden')};
 const lastBook=localStorage.getItem('ilm_last_book');if(lastBook&&books.some(b=>b.id===lastBook))$('#resumeArea').innerHTML='<button class="back" id="resumeBtn">متابعة آخر قراءة: '+books.find(b=>b.id===lastBook).title+'</button>';if($('#resumeBtn'))$('#resumeBtn').onclick=()=>openBook(lastBook);
 let installPrompt=null;const installBtn=$('#installBtn');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBtn.hidden=false});installBtn.onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else{alert('إذا لم يظهر طلب التثبيت، افتح قائمة المتصفح ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».')}};window.addEventListener('appinstalled',()=>{installBtn.textContent='تم تثبيت التطبيق'});
+const offlineFiles=[
+'texts/kitab-al-tawhid.md','texts/usul-thalatha.md','texts/al-qawaid-al-arba.md','texts/kashf-al-shubuhat.md','texts/nawaqid-al-islam.md','texts/fadl-al-islam.md','texts/masail-al-jahiliyyah.md','texts/shurut-al-salah.md','texts/adab-al-mashy.md','texts/mukhtasar-sirat-al-nabawiyya-shamela.md','texts/usul-al-iman.md','texts/mufid-al-mustafid.md','texts/majmuat-rasail-tawhid-iman.md','texts/aqidat-al-firqa-al-najiya.md','texts/kitab-al-kabair.md','texts/al-usul-al-sittah.md','texts/kitab-al-taharah-shamela.md','texts/arba-qawaid.md','texts/mabahith-al-ijtihad.md','texts/ahkam-tamanni-al-mawt.md','texts/mukhtasar-al-insaf.md','texts/fatawa-wa-masail.md','texts/mukhtasar-zad-al-maad.md','texts/al-rasail-al-shakhsiyya.md','texts/khutab-minbariyya.md','texts/fawaid-hudaybiyya.md','texts/mukhtasar-sirat-al-rasul.md','texts/tafsir-ayat-min-al-quran.md','texts/mukhtasar-tafsir-al-anfal.md','texts/fadael-al-quran.md','texts/majmuat-al-hadith-fiqh.md','texts/radd-al-rawafid.md','texts/al-masail-min-kalam-ibn-taymiyya.md',
+'texts/kitab-al-tawhid-guide.md','texts/masail-al-jahiliyyah-guide.md','texts/adab-al-mashy-guide.md','texts/mukhtasar-sirat-guide.md','texts/usul-al-iman-guide.md'
+];
+const offlineBtn=$('#offlineBtn'),offlineStatus=$('#offlineStatus');
+offlineBtn.onclick=async()=>{
+ if(!('caches'in window)){offlineStatus.textContent='التخزين دون اتصال غير مدعوم في هذا المتصفح';return;}
+ offlineBtn.disabled=true;let saved=0,failed=0;
+ try{
+  const cache=await caches.open('ilm-library-v20');
+  for(let i=0;i<offlineFiles.length;i++){
+   const path=offlineFiles[i];offlineStatus.textContent='جارٍ تحميل الكتب '+(i+1)+' من '+offlineFiles.length;
+   try{const url=new URL(path,document.baseURI);const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);await cache.put(url.href,response.clone());saved++;}
+   catch(e){failed++;}
+  }
+  offlineStatus.textContent='اكتمل التحميل: '+saved+' ملف، تعذر '+failed+'. افتح كل كتاب متعذر تحميله مع الإنترنت ثم أعد المحاولة.';
+ }catch(e){offlineStatus.textContent='تعذر بدء التحميل؛ تحقق من الاتصال.';}
+ finally{offlineBtn.disabled=false;}
+};
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
