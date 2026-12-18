@@ -54,7 +54,10 @@ for book_id, filename in mapping.items():
             if len(section.strip()) < 20:
                 errors.append(f"{book_id}: Shamela page {number} is empty or suspiciously short")
 
-# Verify that every catalog text is included in both offline download lists.
+# Verify that every catalog text and study guide is included in both offline download lists.
+guide_match = re.search(r'const guidePath=\(\{(.*?)\}\)\[id\];', html, re.S)
+guides = dict(re.findall(r'([A-Za-z0-9_]+):"texts/([^"]+\.md)"', guide_match.group(1))) if guide_match else {}
+expected_offline_files = {"texts/" + filename for filename in mapping.values()} | {"texts/" + filename for filename in guides.values()}
 offline_match = re.search(r'const offlineFiles=\[(.*?)\];', html, re.S)
 sw_path = root / "sw.js"
 sw_content = sw_path.read_text(encoding="utf-8") if sw_path.is_file() else ""
@@ -63,7 +66,7 @@ if not offline_match:
     errors.append("index.html: offlineFiles list is missing")
 else:
     offline_files = set(re.findall(r'"(texts/[^\"]+\.md)"', offline_match.group(1)))
-    mapped_files = {"texts/" + filename for filename in mapping.values()}
+    mapped_files = expected_offline_files
     for filename in sorted(mapped_files - offline_files):
         errors.append(f"{filename}: catalog text is missing from manual offline download")
     for filename in sorted(offline_files - mapped_files):
@@ -77,11 +80,7 @@ else:
     for filename in sorted(sw_files - mapped_files):
         errors.append(f"{filename}: service-worker precache contains an unmapped text file")
 
-guide_match = re.search(r'const guidePath=\(\{(.*?)\}\)\[id\];', html, re.S)
-guide_count = 0
-if guide_match:
-    guides = dict(re.findall(r'([A-Za-z0-9_]+):"texts/([^"]+\.md)"', guide_match.group(1)))
-    guide_count = len(guides)
+guide_count = len(guides)
     for book_id, filename in guides.items():
         path = root / "texts" / filename
         if not path.is_file():
