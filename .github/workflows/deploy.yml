@@ -69,8 +69,6 @@ jobs:
         run: python3 scripts/fetch_shamela.py 11572 "al-masail-min-kalam-ibn-taymiyya" "المسائل التي لخصها من كلام شيخ الإسلام ابن تيمية" 3000
       - name: Fetch complete Personal Letters text from Shamela
         run: python3 scripts/fetch_shamela.py 7629 "al-rasail-al-shakhsiyya" "الرسائل الشخصية" 12000
-      - name: Fetch complete ahkam-tamanni-al-mawt text from Shamela
-        run: python3 scripts/fetch_shamela.py 7489 "ahkam-tamanni-al-mawt" "أحكام تمني الموت" 1500
       - name: Fetch complete fatawa-wa-masail text from Shamela
         run: python3 scripts/fetch_shamela.py 11324 "fatawa-wa-masail" "فتاوى ومسائل" 5000
       - name: Fetch complete khutab-minbariyya text from Shamela

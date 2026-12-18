@@ -88,6 +88,17 @@ for book_id, filename in guides.items():
     elif len(path.read_text(encoding="utf-8").strip()) < 300:
         errors.append(f"{book_id}: study guide is suspiciously short")
 
+
+# The misattributed fi6 item is archive-only and must never enter a deploy artifact.
+excluded_text = root / "texts" / "ahkam-tamanni-al-mawt.md"
+if excluded_text.exists():
+    errors.append("ahkam-tamanni-al-mawt.md: misattributed archive-only text must not be generated or deployed")
+workflow_path = root / ".github" / "workflows" / "deploy.yml"
+if workflow_path.is_file():
+    workflow_text = workflow_path.read_text(encoding="utf-8")
+    if "ahkam-tamanni-al-mawt" in workflow_text or "7489" in workflow_text:
+        errors.append("deploy.yml: archive-only misattributed text must not be imported")
+
 if errors:
     print("\n".join(errors), file=sys.stderr)
     raise SystemExit(1)
