@@ -160,16 +160,39 @@ class _ReaderPageState extends State<ReaderPage> {
   }
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:Text(widget.book.title, maxLines:1,overflow:TextOverflow.ellipsis),
-      actions:[IconButton(icon:Icon(favorite?Icons.favorite:Icons.favorite_border),onPressed:()async{
+      actions:[IconButton(tooltip: 'معلومات الكتاب', icon: const Icon(Icons.info_outline), onPressed: () {
+        showDialog<void>(context: context, builder: (context) => AlertDialog(
+          title: Text(widget.book.title, textDirection: TextDirection.rtl),
+          content: Text(
+            '${widget.book.category}\\n\\n${widget.book.description}\\n\\nتنبيه: لا يُعرض في هذه النسخة إلا النص المضمّن والمتحقق من وجوده. ويجب مراجعة نسبة كل رسالة أو مختصر إلى مصدره قبل اعتمادها.',
+            textDirection: TextDirection.rtl,
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('إغلاق'))],
+        ));
+      }), IconButton(icon:Icon(favorite?Icons.favorite:Icons.favorite_border),onPressed:()async{
         await widget.store.toggleFavorite(widget.book);setState(()=>favorite=!favorite);
       })]),
     body:Padding(padding:const EdgeInsets.all(18),child:Column(children:[
       Text(widget.book.category,style:TextStyle(color:Theme.of(context).colorScheme.primary)),
       const SizedBox(height:12),
-      Expanded(child:SingleChildScrollView(child:Text(
-        widget.book.text.isEmpty
-          ? 'لم يُدرج متن هذا الكتاب في حزمة Android بعد. لن نعرض نصًا غير موثق أو ننشئ متنًا بديلًا.\n\nيمكن قراءة النسخة الرقمية من موقع المكتبة عند توفر الاتصال.'
-          : widget.book.text,
+      ToggleButtons(
+        isSelected: [!showExplanation, showExplanation],
+        onPressed: (index) => setState(() => showExplanation = index == 1),
+        borderRadius: BorderRadius.circular(10),
+        children: const [
+          Padding(padding: EdgeInsets.symmetric(horizontal: 22, vertical: 9), child: Text('المتن')),
+          Padding(padding: EdgeInsets.symmetric(horizontal: 22, vertical: 9), child: Text('الشرح')),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Expanded(child:SingleChildScrollView(child:SelectableText(
+        showExplanation
+          ? (explanation.isEmpty
+              ? 'لا يتوفر شرح مستقل لهذا العنوان في هذه النسخة بعد.'
+              : explanation)
+          : (widget.book.text.isEmpty
+              ? 'لم يُدرج متن هذا الكتاب في حزمة Android بعد. لن نعرض نصًا غير موثق أو ننشئ متنًا بديلًا.\\n\\nيمكن قراءة النسخة الرقمية من موقع المكتبة عند توفر الاتصال.'
+              : widget.book.text),
         textDirection:TextDirection.rtl,style:const TextStyle(fontSize:19,height:2)))),
       Row(mainAxisAlignment:MainAxisAlignment.center,children:[
         IconButton(tooltip:'قراءة صوتية آلية',icon:const Icon(Icons.volume_up),onPressed:()=>widget.tts.speak(widget.book.text.isEmpty?widget.book.title:widget.book.text)),
