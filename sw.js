@@ -1,4 +1,4 @@
-const CACHE_NAME = "ilm-library-v20";
+const CACHE_NAME = "ilm-library-v21";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -29,7 +29,6 @@ const APP_FILES = [
   "./texts/al-rasail-al-shakhsiyya.md",
   "./texts/khutab-minbariyya.md",
   "./texts/fawaid-hudaybiyya.md",
-  "./texts/mukhtasar-sirat-al-rasul.md",
   "./texts/tafsir-ayat-min-al-quran.md",
   "./texts/mukhtasar-tafsir-al-anfal.md",
   "./texts/fadael-al-quran.md",
