@@ -121,7 +121,7 @@ if fi2_path.is_file():
     fi2_text = fi2_path.read_text(encoding="utf-8")
     if "باب آداب المشي إلى الصلاة" not in fi2_text[:2500]:
         errors.append("fi2: corrected opening chapter heading is missing")
-    for bad_fragment in ("باب آداب المشي إلى إليها", "فما دام كذلك فهو في صلاح والملائكة", "وفوفي نورا"):
+    for bad_fragment in ("باب آداب المشي إلى إليها", "فما دام كذلك فهو في صلاح والملائكة", "وفوفي نورا", "البركة تتال بذكرك", "ويجلس عليها وبنصب اليمنى"):
         if bad_fragment in fi2_text:
             errors.append("fi2: known transcription error remains: " + bad_fragment)
 

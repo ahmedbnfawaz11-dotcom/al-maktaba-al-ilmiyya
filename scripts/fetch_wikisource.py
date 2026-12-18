@@ -126,7 +126,7 @@ def main():
     text = "\n\n".join(lines)
     if TITLE == "آداب المشي إلى الصلاة":
         # Correct transcription slips confirmed against the university scanned edition,
-        # part 3, printed pages 3–4. Fail closed if the source wording changes.
+        # part 3, printed pages 3–4, 6, and 9. Fail closed if source wording changes.
         corrections = (
             ("باب آداب المشي إلى إليها متطهرا بخشوع",
              "باب آداب المشي إلى الصلاة\n\nيسن الخروج إليها متطهرا بخشوع"),
@@ -134,6 +134,10 @@ def main():
              "فما دام كذلك فهو في صلاة والملائكة"),
             ("وفوفي نورا وتحتي نورا",
              "وفوقي نورا وتحتي نورا"),
+            ("البركة تتال بذكرك",
+             "البركة تنال بذكرك"),
+            ("ويجلس عليها وبنصب اليمنى",
+             "ويجلس عليها وينصب اليمنى"),
         )
         for wrong, corrected in corrections:
             if wrong not in text:
