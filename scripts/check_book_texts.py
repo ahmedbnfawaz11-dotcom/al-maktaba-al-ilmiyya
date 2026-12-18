@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate that every catalog book points to a fetched text file before deployment."""
+"""Validate catalog mappings and completeness signals for imported book texts."""
 import re
 import sys
 from pathlib import Path
@@ -15,38 +15,54 @@ if not books_match or not mapping_match or not sources_match:
 
 book_ids = re.findall(r'\{id:"([^"]+)"', books_match.group(1))
 mapping = dict(re.findall(r'([A-Za-z0-9_]+):"texts/([^"]+\.md)"', mapping_match.group(1)))
-
-missing_mapping = sorted(set(book_ids) - set(mapping))
-extra_mapping = sorted(set(mapping) - set(book_ids))
-if missing_mapping:
-    raise SystemExit("Books without text mappings: " + ", ".join(missing_mapping))
-if extra_mapping:
-    raise SystemExit("Mappings for unknown book IDs: " + ", ".join(extra_mapping))
-
 source_ids = re.findall(r'([A-Za-z0-9_]+):\[', sources_match.group(1))
-missing_sources = sorted(set(book_ids) - set(source_ids))
-if missing_sources:
-    raise SystemExit("Books without source references: " + ", ".join(missing_sources))
 
 errors = []
+for book_id in sorted(set(book_ids) - set(mapping)):
+    errors.append(f"{book_id}: no text-file mapping")
+for book_id in sorted(set(mapping) - set(book_ids)):
+    errors.append(f"{book_id}: text mapping has no catalog entry")
+for book_id in sorted(set(book_ids) - set(source_ids)):
+    errors.append(f"{book_id}: no source reference")
+for book_id in sorted(set(source_ids) - set(book_ids)):
+    errors.append(f"{book_id}: source reference has no catalog entry")
+
 for book_id, filename in mapping.items():
     path = root / "texts" / filename
     if not path.is_file():
-        errors.append(f"{book_id}: missing {path.relative_to(root)}")
+        errors.append(f"{book_id}: missing texts/{filename}")
         continue
     content = path.read_text(encoding="utf-8").strip()
     if len(content) < 500:
         errors.append(f"{book_id}: suspiciously short text ({len(content)} chars)")
     if not content.startswith("# "):
         errors.append(f"{book_id}: missing Markdown title heading")
+    if "لم يُدرج نص" in content or "جارٍ تحميل النص" in content:
+        errors.append(f"{book_id}: placeholder found instead of book text")
+    if not re.search(r"المصدر|رابط المصدر|Source:", content, re.I):
+        errors.append(f"{book_id}: source metadata is missing")
+
+    # Preserve all numbered Shamela pages in order; detect gaps, duplicates,
+    # and empty/truncated page sections before deployment.
+    page_headers = [int(n) for n in re.findall(r"^## صفحة الشاملة (\d+)\s*$", content, re.M)]
+    if page_headers:
+        expected = list(range(1, len(page_headers) + 1))
+        if page_headers != expected:
+            errors.append(f"{book_id}: Shamela page sequence is incomplete or out of order")
+        sections = re.split(r"^## صفحة الشاملة \d+\s*$", content, flags=re.M)[1:]
+        for number, section in enumerate(sections, start=1):
+            if len(section.strip()) < 20:
+                errors.append(f"{book_id}: Shamela page {number} is empty or suspiciously short")
 
 guide_match = re.search(r'const guidePath=\(\{(.*?)\}\)\[id\];', html, re.S)
+guide_count = 0
 if guide_match:
     guides = dict(re.findall(r'([A-Za-z0-9_]+):"texts/([^"]+\.md)"', guide_match.group(1)))
+    guide_count = len(guides)
     for book_id, filename in guides.items():
         path = root / "texts" / filename
         if not path.is_file():
-            errors.append(f"{book_id}: missing study guide {path.relative_to(root)}")
+            errors.append(f"{book_id}: missing study guide texts/{filename}")
         elif len(path.read_text(encoding="utf-8").strip()) < 300:
             errors.append(f"{book_id}: study guide is suspiciously short")
 
@@ -54,4 +70,4 @@ if errors:
     print("\n".join(errors), file=sys.stderr)
     raise SystemExit(1)
 
-print(f"Validated {len(book_ids)} catalog books and {len(guides) if guide_match else 0} study guides.")
+print(f"Validated {len(book_ids)} catalog books, {len(mapping)} text mappings, and {guide_count} study guides.")
