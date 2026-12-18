@@ -32,8 +32,13 @@ jobs:
         run: flutter pub get
       - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos
-      - name: Run tests
-        run: flutter test
+      - name: Run tests when test files exist
+        run: |
+          if find test -type f -name '*_test.dart' -print -quit | grep -q .; then
+            flutter test
+          else
+            echo 'No test files are present yet; skipping test execution.'
+          fi
       - name: Build release APK
         run: flutter build apk --release
       - name: Upload APK
