@@ -39,10 +39,19 @@ class BookText(HTMLParser):
         if self.skip_tags:
             self.skip_tags.append(tag)
             return
-        if tag in self.SKIP or classes.intersection({
+        skip_classes = {
             "mw-editsection", "reference", "mw-references-wrap", "navbox",
             "catlinks", "printfooter", "toc", "noprint", "mw-indicators"
-        }):
+        }
+        # Adab al-Mashy has a substantive scholarly marginal note (no. 3)
+        # that qualifies the narration about "the right of those who ask".
+        # Preserve both its inline anchor and the complete note at the end;
+        # stripping reference markup would leave the quoted supplication
+        # without its essential qualification.
+        if TITLE == "آداب المشي إلى الصلاة":
+            skip_classes.discard("reference")
+            skip_classes.discard("mw-references-wrap")
+        if tag in self.SKIP or classes.intersection(skip_classes):
             self.skip_tags.append(tag)
             return
         if tag == "div":
@@ -143,6 +152,9 @@ def main():
             if wrong not in text:
                 raise RuntimeError("Adab al-Mashy transcription changed; expected source fragment missing: " + wrong)
             text = text.replace(wrong, corrected, 1)
+    if TITLE == "آداب المشي إلى الصلاة":
+        if "هامش" not in text or not re.search(r"\[\s*3\s*\]", text):
+            raise RuntimeError("Adab al-Mashy scholarly footnote 3 or its inline marker is missing")
     minimum = 15000 if TITLE == "كتاب التوحيد الذي هو حق الله على العبيد" else 2500
     if len(text) < minimum:
         raise RuntimeError("Fetched text appears incomplete; refusing to publish partial book")
