@@ -81,12 +81,12 @@ else:
         errors.append(f"{filename}: service-worker precache contains an unmapped text file")
 
 guide_count = len(guides)
-    for book_id, filename in guides.items():
-        path = root / "texts" / filename
-        if not path.is_file():
-            errors.append(f"{book_id}: missing study guide texts/{filename}")
-        elif len(path.read_text(encoding="utf-8").strip()) < 300:
-            errors.append(f"{book_id}: study guide is suspiciously short")
+for book_id, filename in guides.items():
+    path = root / "texts" / filename
+    if not path.is_file():
+        errors.append(f"{book_id}: missing study guide texts/{filename}")
+    elif len(path.read_text(encoding="utf-8").strip()) < 300:
+        errors.append(f"{book_id}: study guide is suspiciously short")
 
 if errors:
     print("\n".join(errors), file=sys.stderr)
