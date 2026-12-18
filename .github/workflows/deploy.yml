@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -53,6 +53,15 @@ jobs:
         run: python3 scripts/fetch_wikisource.py "عقيدة الفرقة الناجية أهل السنة والجماعة"
       - name: Fetch public-domain Book of Major Sins transcription
         run: python3 scripts/fetch_wikisource.py "كتاب الكبائر لمحمد بن عبد الوهاب"
+      - name: Persist verified-source transcription for Adab al-Mashy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add texts/adab-al-mashy.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist Adab al-Mashy source transcription"
+            git push origin HEAD:main
+          fi
       - name: Set up Shamela page importer
         run: python3 -m py_compile scripts/fetch_shamela.py
       - name: Fetch complete shurut-al-salah text from Shamela
