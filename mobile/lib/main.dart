@@ -69,15 +69,228 @@ class TitlePage extends StatelessWidget {
     Container(padding:const EdgeInsets.all(24),decoration:BoxDecoration(border:Border.all(color:gold,width:2),borderRadius:BorderRadius.circular(28),gradient:const LinearGradient(colors:[Color(0xff0a4a38),forest])),child:Column(children:[const Icon(Icons.menu_book_rounded,color:gold,size:78),const SizedBox(height:24),const Text('المكتبة العلمية',textDirection:TextDirection.rtl,textAlign:TextAlign.center,style:TextStyle(color:gold,fontSize:32,fontWeight:FontWeight.bold)),const SizedBox(height:14),const Text('للإمام العلامة الشيخ محمد بن عبد الوهاب بن سليمان التميمي النجدي الحنبلي',textDirection:TextDirection.rtl,textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontSize:20,height:1.9)),const SizedBox(height:20),const Divider(color:gold),const Text('علمٌ يُقرأ، وأثرٌ يُنتفع به',style:TextStyle(color:Color(0xffffe7ad),fontSize:15))])),const SizedBox(height:32),FilledButton(onPressed:()=>Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>HomePage(store:store))),style:FilledButton.styleFrom(backgroundColor:gold,foregroundColor:forest,padding:const EdgeInsets.symmetric(horizontal:44,vertical:16)),child:const Text('دخول المكتبة',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)))
   ])))));
 }
-class HomePage extends StatefulWidget {final LibraryStore store;const HomePage({super.key,required this.store});@override State<HomePage> createState()=>_HomePageState();}
-class _HomePageState extends State<HomePage>{String query='',category='الكل';bool favorites=false;final categories=<String>['العقيدة','الفقه','الحديث','السيرة والآداب'];final icons=<IconData>[Icons.account_balance,Icons.balance,Icons.menu_book,Icons.history_edu];
- @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(backgroundColor:forest,foregroundColor:gold,title:const Text('المكتبة العلمية',style:TextStyle(fontWeight:FontWeight.bold)),centerTitle:true,actions:[IconButton(tooltip:'ترجمة الإمام',icon:const Icon(Icons.person_outline),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const BiographyPage()))),IconButton(tooltip:'المفضلة',icon:Icon(favorites?Icons.favorite:Icons.favorite_border),onPressed:()=>setState(()=>favorites=!favorites))]),body:Column(children:[
-  Container(width:double.infinity,padding:const EdgeInsets.fromLTRB(18,20,18,22),decoration:const BoxDecoration(color:forest,borderRadius:BorderRadius.vertical(bottom:Radius.circular(26))),child:Column(children:[const Text('وَقُلْ رَبِّ زِدْنِي عِلْمًا',textDirection:TextDirection.rtl,style:TextStyle(color:gold,fontSize:22,fontWeight:FontWeight.bold)),const SizedBox(height:16),TextField(textDirection:TextDirection.rtl,onChanged:(v)=>setState(()=>query=v),decoration:InputDecoration(hintText:'ابحث في عناوين الكتب ونصوصها...',filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16),borderSide:BorderSide.none),prefixIcon:const Icon(Icons.search)))])),
-  Padding(padding:const EdgeInsets.fromLTRB(14,18,14,8),child:Align(alignment:Alignment.centerRight,child:Text('أقسام المكتبة',textDirection:TextDirection.rtl,style:TextStyle(color:forest,fontSize:20,fontWeight:FontWeight.bold)))),
-  SizedBox(height:122,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:10),children:List.generate(categories.length,(i)=>GestureDetector(onTap:()=>setState(()=>category=category==categories[i]?'الكل':categories[i]),child:Container(width:142,margin:const EdgeInsets.symmetric(horizontal:5,vertical:5),decoration:BoxDecoration(gradient:LinearGradient(colors:category==categories[i]?[gold,const Color(0xff9b762f)]:[emerald,forest]),borderRadius:BorderRadius.circular(18),border:Border.all(color:gold,width:1.2),boxShadow:const [BoxShadow(color:Color(0x22000000),blurRadius:7,offset:Offset(0,3))]),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(icons[i],color:Colors.white,size:30),const SizedBox(height:8),Text(categories[i],textDirection:TextDirection.rtl,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:15))]))))),
-  Padding(padding:const EdgeInsets.fromLTRB(14,12,14,4),child:Row(children:[Text(favorites?'الكتب المفضلة':category=='الكل'?'كتب المكتبة':category,textDirection:TextDirection.rtl,style:TextStyle(color:forest,fontWeight:FontWeight.bold,fontSize:19)),const Spacer(),Text('اختر كتاباً للقراءة',style:TextStyle(color:Colors.brown.shade700,fontSize:12))])),
-  Expanded(child:FutureBuilder<List<Book>>(future:widget.store.all(query:query,category:category,favorites:favorites),builder:(c,s){if(!s.hasData)return const Center(child:CircularProgressIndicator());final books=s.data!;if(books.isEmpty)return const Center(child:Text('لا توجد نتائج',textDirection:TextDirection.rtl));return ListView.builder(itemCount:books.length,itemBuilder:(c,i){final b=books[i];return Card(color:Colors.white,margin:const EdgeInsets.symmetric(horizontal:13,vertical:5),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(15),side:const BorderSide(color:Color(0xffdfc98f))),child:ListTile(leading:const Icon(Icons.menu_book_rounded,color:emerald,size:30),title:Text(b.title,textDirection:TextDirection.rtl,style:const TextStyle(fontWeight:FontWeight.bold,color:forest)),subtitle:Text('${b.category} • ${b.description}\n${b.text.trim().isEmpty ? 'المتن غير مدرج بعد' : 'المتن متاح للقراءة'}',textDirection:TextDirection.rtl,maxLines:3,overflow:TextOverflow.ellipsis),trailing:const Icon(Icons.chevron_left,color:gold),onTap:()async{await Navigator.push(c,MaterialPageRoute(builder:(_)=>ReaderPage(book:b,store:widget.store)));setState((){});}));});})),
- ]),bottomNavigationBar:const Padding(padding:EdgeInsets.all(9),child:Text('تُعرض النصوص الموثقة المتاحة فقط',textAlign:TextAlign.center,style:TextStyle(fontSize:11,color:forest))));}
+class HomePage extends StatefulWidget {
+  final LibraryStore store;
+  const HomePage({super.key, required this.store});
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String query = '';
+  String category = 'الكل';
+  bool favorites = false;
+
+  final categories = <String>['العقيدة', 'الفقه', 'الحديث', 'السيرة والآداب'];
+  final icons = <IconData>[
+    Icons.account_balance,
+    Icons.balance,
+    Icons.menu_book,
+    Icons.history_edu,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: forest,
+        foregroundColor: gold,
+        centerTitle: true,
+        title: const Text('المكتبة العلمية'),
+        actions: [
+          IconButton(
+            tooltip: 'ترجمة الإمام',
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const BiographyPage()),
+            ),
+          ),
+          IconButton(
+            tooltip: 'المفضلة',
+            icon: Icon(favorites ? Icons.favorite : Icons.favorite_border),
+            onPressed: () => setState(() => favorites = !favorites),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(18, 20, 18, 22),
+            decoration: const BoxDecoration(
+              color: forest,
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
+            ),
+            child: Column(
+              children: [
+                const Text(
+                  'وَقُلْ رَبِّ زِدْنِي عِلْمًا',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(color: gold, fontSize: 22, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  textDirection: TextDirection.rtl,
+                  onChanged: (value) => setState(() => query = value),
+                  decoration: InputDecoration(
+                    hintText: 'ابحث في عناوين الكتب ونصوصها...',
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                    prefixIcon: const Icon(Icons.search),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 18, 14, 8),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                'أقسام المكتبة',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(color: forest, fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+          SizedBox(
+            height: 122,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              children: List.generate(categories.length, (index) {
+                final selected = category == categories[index];
+                return GestureDetector(
+                  onTap: () => setState(
+                    () => category = selected ? 'الكل' : categories[index],
+                  ),
+                  child: Container(
+                    width: 142,
+                    margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: selected
+                            ? [gold, const Color(0xff9b762f)]
+                            : [emerald, forest],
+                      ),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: gold, width: 1.2),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(icons[index], color: Colors.white, size: 30),
+                        const SizedBox(height: 8),
+                        Text(
+                          categories[index],
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+            child: Row(
+              children: [
+                Text(
+                  favorites ? 'الكتب المفضلة' : (category == 'الكل' ? 'كتب المكتبة' : category),
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(color: forest, fontWeight: FontWeight.bold, fontSize: 19),
+                ),
+                const Spacer(),
+                Text(
+                  'اختر كتاباً للقراءة',
+                  style: TextStyle(color: Colors.brown.shade700, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: FutureBuilder<List<Book>>(
+              future: widget.store.all(
+                query: query,
+                category: category,
+                favorites: favorites,
+              ),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final books = snapshot.data!;
+                if (books.isEmpty) {
+                  return const Center(
+                    child: Text('لا توجد نتائج', textDirection: TextDirection.rtl),
+                  );
+                }
+                return ListView.builder(
+                  itemCount: books.length,
+                  itemBuilder: (context, index) {
+                    final book = books[index];
+                    return Card(
+                      color: Colors.white,
+                      margin: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                        side: const BorderSide(color: Color(0xffdfc98f)),
+                      ),
+                      child: ListTile(
+                        leading: const Icon(Icons.menu_book_rounded, color: emerald, size: 30),
+                        title: Text(
+                          book.title,
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(fontWeight: FontWeight.bold, color: forest),
+                        ),
+                        subtitle: Text(
+                          '${book.category} • ${book.description}\n${book.text.trim().isEmpty ? 'المتن غير مدرج بعد' : 'المتن متاح للقراءة'}',
+                          textDirection: TextDirection.rtl,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: const Icon(Icons.chevron_left, color: gold),
+                        onTap: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ReaderPage(book: book, store: widget.store),
+                            ),
+                          );
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: const Padding(
+        padding: EdgeInsets.all(9),
+        child: Text(
+          'تُعرض النصوص الموثقة المتاحة فقط',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 11, color: forest),
+        ),
+      ),
+    );
+  }
+}
+
 class ReaderPage extends StatefulWidget{final Book book;final LibraryStore store;const ReaderPage({super.key,required this.book,required this.store});@override State<ReaderPage> createState()=>_ReaderPageState();}
 class _ReaderPageState extends State<ReaderPage>{late bool favorite;String explanation='';bool showExplanation=false;final controller=PageController();int page=0;@override void initState(){super.initState();favorite=widget.book.favorite;_loadExplanation();}Future<void> _loadExplanation()async{try{final x=await rootBundle.loadString('assets/explanations/${widget.book.id}.md');if(mounted)setState(()=>explanation=x);}on FlutterError{}}
  List<String> _pages(String source){final clean=source.trim();if(clean.isEmpty)return ['لم يُدرج متن هذا الكتاب في حزمة Android بعد. لن نعرض نصاً غير موثق أو ننشئ متناً بديلاً.'];final paragraphs=clean.split(RegExp(r'\n\s*\n'));final out=<String>[];var buffer='';for(final para in paragraphs){if((buffer+para).length>1050&&buffer.isNotEmpty){out.add(buffer.trim());buffer=para;}else{buffer=buffer.isEmpty?para:'$buffer\n\n$para';}}if(buffer.trim().isNotEmpty)out.add(buffer.trim());return out;}
