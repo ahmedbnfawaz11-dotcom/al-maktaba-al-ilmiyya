@@ -91,7 +91,31 @@ def main():
     parser.feed(html)
     raw = "".join(parser.parts)
     lines = [re.sub(r"\s+", " ", line).strip() for line in raw.splitlines()]
-    text = "\n\n".join(line for line in lines if line)
+    lines = [line for line in lines if line]
+    if TITLE == "كتاب التوحيد الذي هو حق الله على العبيد":
+        # Wikisource page chrome is not part of the printed book.
+        lines = [line for line in lines if line != "انظر أيضا" and not line.startswith("تصنيف:")]
+        # The page transcription repeats the Ibn Masud and Muadh opening reports
+        # before and after the Quranic opening verses. Keep the later occurrence,
+        # which follows the verses and matches the scanned reference edition.
+        for marker in (
+            "قال ابن مسعود رضي الله عنه:",
+            "وعن معاذ بن جبل رضي الله عنه قال:",
+        ):
+            positions = [i for i, line in enumerate(lines) if line.startswith(marker)]
+            if len(positions) > 1:
+                del lines[positions[0]]
+        for marker in (
+            "قال ابن مسعود رضي الله عنه:",
+            "وعن معاذ بن جبل رضي الله عنه قال:",
+        ):
+            if sum(line.startswith(marker) for line in lines) != 1:
+                raise RuntimeError("Kitab al-Tawhid opening text is duplicated or missing")
+        verse_pos = next((i for i, line in enumerate(lines) if "وما خلقت الجن والإنس إلا ليعبدون" in line), -1)
+        ibn_masud_pos = next((i for i, line in enumerate(lines) if line.startswith("قال ابن مسعود رضي الله عنه:")), -1)
+        if verse_pos < 0 or ibn_masud_pos < 0 or verse_pos > ibn_masud_pos:
+            raise RuntimeError("Kitab al-Tawhid opening sequence does not match the scanned reference")
+    text = "\n\n".join(lines)
     minimum = 15000 if TITLE == "كتاب التوحيد الذي هو حق الله على العبيد" else 2500
     if len(text) < minimum:
         raise RuntimeError("Fetched text appears incomplete; refusing to publish partial book")
