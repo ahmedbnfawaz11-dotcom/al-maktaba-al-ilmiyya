@@ -115,6 +115,16 @@ if fi1_path.is_file():
             if "الحواشي والتخريجات:" not in section:
                 errors.append(f"fi1: page {page_no} has no separated footnote section")
 
+# fi2: guard known transcription corrections confirmed against the scanned university edition.
+fi2_path = root / "texts" / "adab-al-mashy.md"
+if fi2_path.is_file():
+    fi2_text = fi2_path.read_text(encoding="utf-8")
+    if "باب آداب المشي إلى الصلاة" not in fi2_text[:2500]:
+        errors.append("fi2: corrected opening chapter heading is missing")
+    for bad_fragment in ("باب آداب المشي إلى إليها", "فما دام كذلك فهو في صلاح والملائكة", "وفوفي نورا"):
+        if bad_fragment in fi2_text:
+            errors.append("fi2: known transcription error remains: " + bad_fragment)
+
 if errors:
     print("\n".join(errors), file=sys.stderr)
     raise SystemExit(1)

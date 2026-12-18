@@ -124,6 +124,21 @@ def main():
         if verse_pos < 0 or ibn_masud_pos < 0 or verse_pos > ibn_masud_pos:
             raise RuntimeError("Kitab al-Tawhid opening sequence does not match the scanned reference")
     text = "\n\n".join(lines)
+    if TITLE == "آداب المشي إلى الصلاة":
+        # Correct transcription slips confirmed against the university scanned edition,
+        # part 3, printed pages 3–4. Fail closed if the source wording changes.
+        corrections = (
+            ("باب آداب المشي إلى إليها متطهرا بخشوع",
+             "باب آداب المشي إلى الصلاة\n\nيسن الخروج إليها متطهرا بخشوع"),
+            ("فما دام كذلك فهو في صلاح والملائكة",
+             "فما دام كذلك فهو في صلاة والملائكة"),
+            ("وفوفي نورا وتحتي نورا",
+             "وفوقي نورا وتحتي نورا"),
+        )
+        for wrong, corrected in corrections:
+            if wrong not in text:
+                raise RuntimeError("Adab al-Mashy transcription changed; expected source fragment missing: " + wrong)
+            text = text.replace(wrong, corrected, 1)
     minimum = 15000 if TITLE == "كتاب التوحيد الذي هو حق الله على العبيد" else 2500
     if len(text) < minimum:
         raise RuntimeError("Fetched text appears incomplete; refusing to publish partial book")
@@ -136,9 +151,16 @@ def main():
             "ويُنسب فعل الاختصار إلى محمد بن عبد الوهاب بحسب بيانات المصدر، "
             "ويحتاج ذلك إلى مقابلة النسخة المطبوعة.\n"
         )
+    elif TITLE == "آداب المشي إلى الصلاة":
+        attribution = (
+            "تأليف الإمام محمد بن عبد الوهاب بحسب الطبعة المصورة ضمن مؤلفاته، الجزء الثالث؛ "
+            "قام بالتصحيح والمقابلة على نسخة خطية بالمكتبة السعودية رقم 269/86 وعدة نسخ مطبوعة "
+            "عبد الكريم بن محمد اللاحم وناصر بن عبد الله الطريم وسعود بن محمد البشر؛ الناشر جامعة "
+            "الإمام محمد بن سعود الإسلامية، والكتاب 52 صفحة بترقيم موافق للمطبوع. "
+            "مرجع النسخة المصورة وبيانات الطبعة: https://turath.io/book/7495 .\n"
+        )
     elif TITLE in {"كتاب التوحيد الذي هو حق الله على العبيد", "الأصول الثلاثة", "القواعد الأربع",
-                   "كشف الشبهات", "نواقض الإسلام", "فضل الإسلام", "مسائل الجاهلية",
-                   "آداب المشي إلى الصلاة", "كتاب أصول الإيمان",
+                   "كشف الشبهات", "نواقض الإسلام", "فضل الإسلام", "مسائل الجاهلية", "كتاب أصول الإيمان",
                    "مفيد المستفيد في كفر تارك التوحيد", "أربع قواعد تدور الأحكام عليها"}:
         attribution = "النسبة: منسوب إلى محمد بن عبد الوهاب في المصدر الرقمي؛ لم تُحسم بالمقابلة على طبعة مصورة.\n"
     else:
