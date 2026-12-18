@@ -32,7 +32,16 @@ class LibraryStore {
     final batch=s.db.batch();
     for(final item in items){batch.insert('books',{...item,'text':'','favorite':0},conflictAlgorithm:ConflictAlgorithm.ignore);}
     await batch.commit(noResult:true);
-    for(final id in ['th2','th3','th5','th6','th12','fi4']){final rows=await s.db.query('books',columns:['text'],where:'id=?',whereArgs:[id],limit:1);if(rows.isEmpty||(rows.first['text'] as String? ?? '').isNotEmpty)continue;try{final txt=await rootBundle.loadString('assets/books/$id.md');await s.db.update('books',{'text':txt},where:'id=?',whereArgs:[id]);}on FlutterError{}}
+    // Load every locally bundled book by catalog ID, not a hand-maintained list.
+    // Existing non-empty text is preserved; newly added Markdown files are picked up automatically.
+    for(final item in items){
+      final id=item['id'] as String;
+      final rows=await s.db.query('books',columns:['text'],where:'id=?',whereArgs:[id],limit:1);
+      if(rows.isEmpty||(rows.first['text'] as String? ?? '').trim().isNotEmpty)continue;
+      try{final txt=await rootBundle.loadString('assets/books/$id.md');
+        if(txt.trim().isNotEmpty)await s.db.update('books',{'text':txt},where:'id=?',whereArgs:[id]);
+      }on FlutterError{}
+    }
     return s;
   }
   Future<List<Book>> all({String query='',String category='الكل',bool favorites=false}) async {final w=<String>[],a=<Object?>[];if(query.trim().isNotEmpty){w.add('(title LIKE ? OR description LIKE ? OR text LIKE ?)');a.addAll(['%$query%','%$query%','%$query%']);}if(category!='الكل'){w.add('category=?');a.add(category);}if(favorites)w.add('favorite=1');final rows=await db.query('books',where:w.isEmpty?null:w.join(' AND '),whereArgs:a,orderBy:'title COLLATE NOCASE');return rows.map(Book.fromMap).toList();}
