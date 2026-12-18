@@ -92,6 +92,8 @@ jobs:
         with:
           path: .
           name: github-pages-${{ github.run_attempt }}
+      - name: Wait for Pages artifact indexing
+        run: sleep 20
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
