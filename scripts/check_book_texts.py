@@ -99,6 +99,22 @@ if workflow_path.is_file():
     if "ahkam-tamanni-al-mawt" in workflow_text or "7489" in workflow_text:
         errors.append("deploy.yml: archive-only misattributed text must not be imported")
 
+# fi1: enforce the generated footnote split as a regression check.
+fi1_path = root / "texts" / "shurut-al-salah.md"
+if fi1_path.is_file():
+    fi1_text = fi1_path.read_text(encoding="utf-8")
+    fi1_pages = re.findall(r"^## صفحة الشاملة (\d+)\s*$", fi1_text, re.M)
+    fi1_note_sections = re.findall(r"^الحواشي والتخريجات:\s*$", fi1_text, re.M)
+    if fi1_pages != [str(n) for n in range(1, 11)]:
+        errors.append("fi1: expected exactly 10 ordered Shamela pages")
+    if len(fi1_note_sections) != 10:
+        errors.append(f"fi1: expected footnotes separated on all 10 pages, found {len(fi1_note_sections)}")
+    page_sections = re.split(r"^## صفحة الشاملة \d+\s*$", fi1_text, flags=re.M)[1:]
+    if len(page_sections) == 10:
+        for page_no, section in enumerate(page_sections, start=1):
+            if "الحواشي والتخريجات:" not in section:
+                errors.append(f"fi1: page {page_no} has no separated footnote section")
+
 if errors:
     print("\n".join(errors), file=sys.stderr)
     raise SystemExit(1)
