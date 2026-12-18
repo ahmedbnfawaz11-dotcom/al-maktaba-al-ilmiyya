@@ -61,6 +61,11 @@ class NassParser(HTMLParser):
         if tag == "a" and "btn_tag" in classes:
             self.skip_depth = 1
             return
+        # Shamela places page footnotes after a horizontal rule inside .nass.
+        # Preserve that boundary so the importer can keep notes outside the matn.
+        if tag == "hr":
+            self.parts.append("\n\n---\n\n")
+            return
         if tag not in VOID:
             self.depth += 1
         if tag in BLOCK:
@@ -133,6 +138,7 @@ def main():
         raise RuntimeError(f"Unreasonable page count for {title}: {total}")
     chunks = [None] * total
     total_chars = 0
+    separated_pages = 0
 
     def fetch_page(page):
         raw = first_raw if page == 1 else request(f"{base}/{page}")
@@ -141,15 +147,29 @@ def main():
             raise RuntimeError(f"Missing/short page {page}/{total} for {title}")
         return page, page_text
 
+    def format_page(page, page_text):
+        # The reader separates its footnote block with an <hr> (or a
+        # standalone "***" marker in some page templates). Keep the note
+        # references in the matn but place the note text in its own section.
+        match = re.search(r"\n\s*(?:---|\*\s*\*\s*\*)\s*\n", page_text)
+        heading = f"## صفحة الشاملة {page}\n\n"
+        if match and page_text[match.end():].strip():
+            matn = page_text[:match.start()].strip()
+            notes = page_text[match.end():].strip()
+            return heading + matn + "\n\nالحواشي والتخريجات:\n" + notes, True
+        return heading + page_text.strip(), False
+
     # A bounded pool reduces serial round trips while preserving page order.
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures = [pool.submit(fetch_page, page) for page in range(2, total + 1)]
         first_page_text, _ = clean_text(first_raw)
-        chunks[0] = f"## صفحة الشاملة 1\n\n{first_page_text}"
+        chunks[0], separated = format_page(1, first_page_text)
+        separated_pages += int(separated)
         total_chars += len(first_page_text)
         for future in as_completed(futures):
             page, page_text = future.result()
-            chunks[page - 1] = f"## صفحة الشاملة {page}\n\n{page_text}"
+            chunks[page - 1], separated = format_page(page, page_text)
+            separated_pages += int(separated)
             total_chars += len(page_text)
             print(f"{title}: page {page}/{total}, {len(page_text)} chars", flush=True)
     if total_chars < min_chars:
@@ -193,7 +213,7 @@ def main():
     out = Path("texts") / f"{slug}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(header + "\n\n".join(chunks) + "\n", encoding="utf-8")
-    print(f"COMPLETE: {title}: {total} pages, {total_chars} characters -> {out}")
+    print(f"COMPLETE: {title}: {total} pages, {total_chars} characters, notes separated on {separated_pages}/{total} pages -> {out}")
 
 if __name__ == "__main__":
     main()
