@@ -21,6 +21,8 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Generate Android platform project
+        run: flutter create --platforms=android --project-name al_maktaba_al_ilmiya --org org.ilmiyya .
       - name: Get Flutter packages
         run: flutter pub get
       - name: Analyze Flutter project
