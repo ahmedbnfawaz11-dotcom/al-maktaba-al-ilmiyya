@@ -102,8 +102,12 @@ class _HomePageState extends State<HomePage> {
   @override void dispose() { tts.stop(); super.dispose(); }
   @override Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('المكتبة العلمية'), centerTitle: true,
-      actions: [IconButton(tooltip:'المفضلة', onPressed:(){setState(()=>onlyFavorites=!onlyFavorites);},
-        icon: Icon(onlyFavorites ? Icons.favorite : Icons.favorite_border))]),
+      actions: [
+        IconButton(tooltip:'ترجمة المؤلف', icon: const Icon(Icons.person_outline), onPressed: () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const BiographyPage()));
+        }),
+        IconButton(tooltip:'المفضلة', onPressed:(){setState(()=>onlyFavorites=!onlyFavorites);},
+          icon: Icon(onlyFavorites ? Icons.favorite : Icons.favorite_border))]),
     body: Column(children: [
       Padding(padding: const EdgeInsets.all(12), child: TextField(
         textDirection: TextDirection.rtl, decoration: const InputDecoration(
@@ -173,4 +177,30 @@ class _ReaderPageState extends State<ReaderPage> {
       ]),
       const Text('الصوت في هذه النسخة آلي من محرك الجهاز، وليس تسجيلًا بشريًا.',style:TextStyle(fontSize:11),textAlign:TextAlign.center),
     ])));
+}
+
+
+class BiographyPage extends StatelessWidget {
+  const BiographyPage({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('ترجمة الإمام المؤلف')),
+    body: FutureBuilder<String>(
+      future: rootBundle.loadString('assets/biography.md'),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError || !snapshot.hasData) {
+          return const Center(child: Text('تعذر تحميل الترجمة.'));
+        }
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: SelectableText(snapshot.data!,
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(fontSize: 17, height: 2)),
+        );
+      },
+    ),
+  );
 }
