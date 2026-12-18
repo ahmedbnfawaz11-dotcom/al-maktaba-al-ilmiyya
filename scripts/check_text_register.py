@@ -9,6 +9,14 @@ register_path = root / "TEXT_VERIFICATION_REGISTER_AR.md"
 if not register_path.is_file():
     raise SystemExit("Missing TEXT_VERIFICATION_REGISTER_AR.md")
 register = register_path.read_text(encoding="utf-8")
+audit_path = root / "TEXT_AUDIT_AR.md"
+if not audit_path.is_file():
+    raise SystemExit("Missing TEXT_AUDIT_AR.md")
+audit = audit_path.read_text(encoding="utf-8")
+if "31 عنوانًا نشطًا" not in audit:
+    raise SystemExit("TEXT_AUDIT_AR.md must explicitly state the current 31 active-title count")
+if "سجل العناوين الـ33" in audit:
+    raise SystemExit("TEXT_AUDIT_AR.md still labels the current catalog as 33 titles")
 
 books_match = re.search(r"const books=\[(.*?)\];", html, re.S)
 if not books_match:
