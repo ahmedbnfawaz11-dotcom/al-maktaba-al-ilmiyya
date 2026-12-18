@@ -49,6 +49,21 @@ class LibraryStore {
       }
       await batch.commit(noResult: true);
     }
+    // Import bundled texts into SQLite on first launch; keep user favorites intact.
+    const bundledTexts = <String>['th2', 'th3', 'th5', 'th12'];
+    for (final id in bundledTexts) {
+      final existing = await store.db.query('books', columns: ['text'],
+        where: 'id = ?', whereArgs: [id], limit: 1);
+      if (existing.isEmpty || (existing.first['text'] as String? ?? '').isNotEmpty) {
+        continue;
+      }
+      try {
+        final text = await rootBundle.loadString('assets/books/$id.md');
+        await store.db.update('books', {'text': text}, where: 'id = ?', whereArgs: [id]);
+      } on FlutterError {
+        // A missing optional text must never prevent the library from opening.
+      }
+    }
     return store;
   }
   Future<List<Book>> all({String query = '', String category = 'الكل', bool favorites = false}) async {
