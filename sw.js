@@ -23,7 +23,6 @@ const APP_FILES = [
   "./texts/kitab-al-taharah-shamela.md",
   "./texts/arba-qawaid.md",
   "./texts/mabahith-al-ijtihad.md",
-  "./texts/ahkam-tamanni-al-mawt.md",
   "./texts/mukhtasar-al-insaf.md",
   "./texts/fatawa-wa-masail.md",
   "./texts/mukhtasar-zad-al-maad.md",
