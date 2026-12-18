@@ -30,6 +30,8 @@ jobs:
           rm -f test/widget_test.dart
       - name: Get Flutter packages
         run: flutter pub get
+      - name: Generate launcher icon
+        run: dart run flutter_launcher_icons
       - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos
       - name: Run tests
